@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kejutan Ulang Tahun — Buka</title>
+
+  <style>
+    :root{
+      --bg:#0b0b12;
+      --accent-gold: #f6c84c;
+      --accent-pink: #ff4d6d;
+      --accent-blue: #4dd2ff;
+      --glass: rgba(255,255,255,0.04);
+    }
+
+    html,body{height:100%; margin:0; font-family: "Segoe UI", Roboto, system-ui, Arial; background: radial-gradient(ellipse at top left, #1a1a2e 0%, #0b0b12 60%); color:#fff; overflow:hidden;}
+    .stage{
+      width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:18px; position:relative;
+    }
+
+    /* Kotak kado */
+    .gift-wrap{
+      width:220px; height:220px; border-radius:14px; background:linear-gradient(180deg,#d9374b,#a80f2e); position:relative;
+      display:flex; align-items:center; justify-content:center; box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+      cursor:pointer; transition: transform .25s ease; user-select:none;
+      animation: float 3.5s ease-in-out infinite;
+    }
+    .gift-wrap:hover{ transform: translateY(-6px) scale(1.02); }
+
+    .ribbon-vert{ position:absolute; left:50%; top:0; transform:translateX(-50%); width:36px; height:100%; background:linear-gradient(180deg,#ffd86b,#f6c84c); border-radius:6px;}
+    .ribbon-hor{ position:absolute; top:50%; left:0; transform:translateY(-50%); width:100%; height:36px; background:linear-gradient(90deg,#ffd86b,#f6c84c); border-radius:6px;}
+    .bow{
+      position:absolute; top:-14px; left:50%; transform:translateX(-50%); width:120px; height:80px;
+      background:
+        radial-gradient(circle at 20% 40%, rgba(255,255,255,0.15) 0 30%, transparent 31%),
+        linear-gradient(140deg,#ff7b9c,#ff4d6d);
+      border-radius:60px 60px 10px 10px; box-shadow: 0 8px 18px rgba(0,0,0,0.4);
+    }
+
+    /* Hidden message area */
+    .surprise-panel{
+      width: min(920px, 92%); max-width:920px; padding: 28px; border-radius:16px; background: linear-gradient(to right, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6); text-align:center; transform: scale(.92); opacity:0; transition: all .8s cubic-bezier(.2,.9,.2,1);
+      pointer-events: none;
+    }
+    .surprise-panel.show{ transform: scale(1); opacity:1; pointer-events:auto; }
+
+    .surprise-title{ font-size:2.2rem; margin:6px 0 8px; letter-spacing:0.6px; color:var(--accent-gold); }
+    .surprise-text{ font-size:1.05rem; color: #e9e9ef; line-height:1.6; margin:0 0 16px; }
+
+    .controls{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .btn{
+      padding:12px 20px; border-radius:10px; font-weight:700; text-decoration:none; color:#071024;
+      box-shadow: 0 8px 20px rgba(11,11,18,0.6); transition: transform .18s ease;
+    }
+    .btn:active{ transform: translateY(2px); }
+    .btn.photo{ background: linear-gradient(90deg,var(--accent-pink),#ff7b96); }
+    .btn.prayer{ background: linear-gradient(90deg,var(--accent-blue),#79e8ff); }
+    .btn.back{ background: linear-gradient(90deg,#ddd, #fff); color:#071024; }
+
+    /* balloons */
+    .balloon{
+      position:absolute; bottom:-140px; width:68px; height:92px; border-radius:50% 50% 45% 45%;
+      opacity:0.95; display:flex; align-items:center; justify-content:center; transform-origin:center bottom;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+    }
+    .string{ position:absolute; top:88px; left:50%; transform:translateX(-50%); width:2px; height:120px; background:rgba(255,255,255,0.15); }
+
+    /* utility */
+    .hint{ font-size:.95rem; color: #cfd4e3; opacity:0.9; margin-top:6px; }
+
+    @keyframes float { 0%{transform:translateY(0)} 50%{transform:translateY(-10px)} 100%{transform:translateY(0)} }
+
+    /* responsive */
+    @media (max-width:540px){
+      .gift-wrap{ width:170px; height:170px; }
+      .bow{ width:90px; height:56px; top:-10px; }
+      .surprise-title{ font-size:1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Canvas for confetti (library uses canvas internally) -->
+  <canvas id="confetti-canvas" style="position:fixed; inset:0; pointer-events:none; z-index:40;"></canvas>
+
+  <div class="stage">
+    <!-- Gift box (clickable) -->
+    <div id="gift" class="gift-wrap" aria-label="Kotak kejutan, klik untuk membuka">
+      <div class="ribbon-vert" aria-hidden="true"></div>
+      <div class="ribbon-hor" aria-hidden="true"></div>
+      <div class="bow" aria-hidden="true"></div>
+    </div>
+
+    <div class="hint">Klik kotak untuk membuka kejutan 🎁</div>
+
+    <!-- Surprise content (hidden until opened) -->
+    <div id="panel" class="surprise-panel" role="region" aria-live="polite">
+      <div style="display:flex; align-items:center; gap:14px; justify-content:center; margin-bottom:8px;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2v20" stroke="#f6c84c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12h20" stroke="#ff4d6d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="surprise-title">🎉 Surprise! Selamat Ulang Tahun Maksum 🎂</div>
+      </div>
+
+      <div class="surprise-text">
+        Semoga hari ini penuh cinta, tawa, dan momen yang tak terlupakan. Semoga selalu diberi kesehatan, kebahagiaan, dan kesuksesan. ❤️
+      </div>
+
+      <div class="controls">
+        <a class="btn photo" href="foto.html" id="toPhoto">📸 Lihat Foto</a>
+        <a class="btn prayer" href="doa.html" id="toDoa">💌 Baca Doa</a>
+        <a class="btn back" href="index.html" id="toBack">⬅ Kembali</a>
+      </div>
+    </div>
+
+    <!-- decorative balloons (will animate via JS) -->
+    <div id="balloon-area"></div>
+  </div>
+
+  <!-- Optional: you can replace musik-ultah.mp3 with your file; if absent, nothing will play -->
+  <audio id="music" src="musik-ultah.mp3" preload="auto"></audio>
+
+  <!-- Confetti library and main script -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script>
+    // Elements
+    const gift = document.getElementById('gift');
+    const panel = document.getElementById('panel');
+    const music = document.getElementById('music');
+    const balloonArea = document.getElementById('balloon-area');
+
+    // Create a few balloon DOM elements (hidden at first)
+    function makeBalloon(leftPercent){
+      const b = document.createElement('div');
+      b.className = 'balloon';
+      b.style.left = leftPercent + '%';
+      b.style.background = `linear-gradient(180deg, hsl(${Math.random()*360}deg 80% 65%), hsl(${Math.random()*360}deg 70% 55%))`;
+      b.style.zIndex = 30;
+      const s = document.createElement('div');
+      s.className = 'string';
+      b.appendChild(s);
+      balloonArea.appendChild(b);
+      return b;
+    }
+
+    let balloons = [];
+    for(let i=0;i<6;i++){
+      balloons.push(makeBalloon(10 + i*14 + Math.random()*6));
+    }
+
+    // Balloon animation loop
+    function animateBalloons(){
+      balloons.forEach((b, idx) => {
+        // if not started, set starting bottom
+        if(!b._y) b._y = window.innerHeight + 120 + Math.random()*200;
+        b._y -= (0.6 + idx * 0.05 + Math.random()*0.8); // speed variety
+        b.style.bottom = (b._y * -1) + 'px'; // using bottom negative to move up visually
+        b.style.transform = `translateX(${Math.sin((Date.now()/1000) + idx)*8}px) rotate(${Math.sin(Date.now()/1000 + idx)*6}deg)`;
+        if(b._y < -300){
+          b._y = window.innerHeight + 120;
+          b.style.left = (5 + Math.random()*90) + '%';
+        }
+      });
+      requestAnimationFrame(animateBalloons);
+    }
+
+    // Open gift handler
+    function openGift(){
+      // One-time only
+      gift.removeEventListener('click', openGift);
+      // Play music if available; some browsers require user gesture (we are in click handler)
+      if(music && music.play){
+        music.currentTime = 0;
+        music.play().catch(()=>{/* ignore autoplay errors */});
+      }
+
+      // Confetti bursts
+      const duration = 1800;
+      const end = Date.now() + duration;
+      (function frame(){
+        confetti({
+          particleCount: 6,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0.1, y: 0.4 }
+        });
+        confetti({
+          particleCount: 6,
+          angle: 120,
+          spread: 55,
+          origin: { x: 0.9, y: 0.4 }
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      }());
+
+      // Scale and fade the gift then hide
+      gift.style.transition = 'transform .6s ease, opacity .6s ease';
+      gift.style.transform = 'scale(0.2) rotate(-20deg)';
+      gift.style.opacity = '0';
+      setTimeout(()=>{ gift.style.display='none'; }, 700);
+
+      // Reveal surprise panel after a short delay
+      setTimeout(()=>{
+        panel.classList.add('show');
+        // start balloon animation
+        animateBalloons();
+      }, 650);
+    }
+
+    // Safety: also allow Enter/Space keyboard to open when focused
+    gift.setAttribute('tabindex','0');
+    gift.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGift(); }
+    });
+
+    gift.addEventListener('click', openGift);
+
+    // Resize canvas for confetti to cover screen nicely (canvas-confetti handles internally but keep canvas full)
+    function resizeCanvas(){
+      const c = document.getElementById('confetti-canvas');
+      if(c){ c.width = window.innerWidth; c.height = window.innerHeight; }
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+  </script>
+</body>
+</html>

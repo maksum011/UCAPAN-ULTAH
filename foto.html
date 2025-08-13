@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galeri Foto Ulang Tahun</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #6f00ff, #6e3df5);
+            font-family: 'Pacifico', cursive;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            color: white;
+        }
+        h1 {
+            margin-top: 20px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.4);
+        }
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+        .gallery img {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.4);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .gallery img:hover {
+            transform: scale(1.07);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.6);
+        }
+        .back-btn {
+            display: inline-block;
+            margin: 20px;
+            padding: 12px 25px;
+            background: rgb(255, 162, 162);
+            color: #1100fd;
+            border-radius: 30px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+        .back-btn:hover {
+            background: #3400f0;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📸 Kenangan Spesial Ulang Tahun</h1>
+
+    <div class="gallery">
+        <img src="gambar1.jpg" alt="Foto 1">
+        <img src="gambar2.jpg" alt="Foto 2">
+        <img src="gambar3.jpg" alt="Foto 3">
+
+    </div>
+
+    <a href="buka.html" class="back-btn">⬅ Kembali</a>
+
+</body>
+</html>

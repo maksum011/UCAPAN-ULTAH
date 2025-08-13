@@ -1,0 +1,101 @@
+/* Background gradasi bergerak */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+    text-align: center;
+    height: 100vh;
+    background: linear-gradient(270deg, #ff758c, #ff7eb3, #86a8e7, #91eae4);
+    background-size: 800% 800%;
+    animation: gradientBG 15s ease infinite;
+}
+
+/* Animasi gradasi */
+@keyframes gradientBG {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
+
+/* Container tengah */
+.container {
+    position: relative;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* Judul & teks */
+.title {
+    font-size: 2.8em;
+    margin-bottom: 20px;
+    animation: fadeIn 2s ease-out;
+}
+
+.subtitle {
+    font-size: 1.3em;
+    margin-bottom: 40px;
+    animation: fadeIn 3s ease-out;
+}
+
+/* Animasi fadeIn */
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(-20px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+/* Tombol */
+.btn {
+    display: inline-block;
+    padding: 15px 30px;
+    margin: 10px;
+    font-size: 1.2em;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Efek kilau */
+.btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -75px;
+    width: 50px;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.6);
+    transform: skewX(-25deg);
+    animation: shine 3s infinite;
+}
+
+@keyframes shine {
+    0% {left: -75px;}
+    50% {left: 125%;}
+    100% {left: 125%;}
+}
+
+/* Warna tombol */
+.gold {
+    background: gold;
+    color: black;
+}
+
+.pink {
+    background: #ff4d6d;
+    color: white;
+}
+
+.blue {
+    background: #4dd2ff;
+    color: black;
+}
+
+/* Hover efek */
+.btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+}
